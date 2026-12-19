@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mural dos Agentes</title>
+<meta name="claude:search" content="Site de fichas para uma mesa de RPG de horror e investigação paranormal. Cada agente tem um retrato num mural de hexágonos e uma ficha protegida por senha, com atributos, perícias com rolagem de dados, barras de vida, esforço e sanidade, armas, inventário e habilidades. O visual é um painel vermelho escuro e o tema, os fundos e as imagens podem ser personalizados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Bungee&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="sheet.css">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+
+<!-- TELA INICIAL -->
+<section id="home" class="screen active">
+  <div class="floor"></div>
+  <img class="star" id="starImg" src="img/star.png" alt="Símbolo">
+  <nav class="card main-card">
+    <span class="suit heart">♥</span><span class="suit spade">♠</span>
+    <span class="suit club">♣</span><span class="suit diamond">♦</span>
+    <a href="#mural" class="card-link" data-txt="iniciar">Iniciar</a>
+    <a href="#documentos" class="card-link" data-txt="documentos">Documentos</a>
+    <a href="#quadro" class="card-link small" data-txt="mural">Mural dos Agentes</a>
+  </nav>
+</section>
+
+<!-- MURAL -->
+<section id="mural" class="screen">
+  <a href="#home" class="btn back">Voltar</a>
+  <div class="hexgrid" id="hexgrid"></div>
+</section>
+
+<!-- MURAL DE INVESTIGAÇÃO (quadro de cortiça) -->
+<section id="quadro" class="screen">
+  <a href="#home" class="btn back">Voltar</a>
+  <button id="bdEdit" class="btn bd-edit">✎ Decoração</button>
+  <div class="board-wrap">
+    <div class="board" id="board">
+      <div class="bd-sigil" id="bdSigil"></div>
+      <div id="bdItems" class="bd-items"></div>
+      <svg id="bdSvg" class="bd-svg"></svg>
+    </div>
+  </div>
+  <div class="bd-panel" id="bdPanel"></div>
+</section>
+
+<!-- DOCUMENTOS -->
+<section id="documentos" class="screen">
+  <a href="#home" class="btn back">Voltar</a>
+  <div class="paper docs">
+    <h1>Documentos</h1>
+    <p class="muted">Anote aqui pistas, arquivos e informações do caso. Fica salvo neste navegador.</p>
+    <textarea id="docsText" placeholder="Escreva os documentos da campanha..."></textarea>
+  </div>
+</section>
+
+<!-- FICHA (Ordem Paranormal) -->
+<section id="ficha" class="screen">
+  <div class="op" id="sheet">
+
+    <header class="op-top">
+      <a href="#mural" class="op-back">Voltar</a>
+      <input class="op-name" data-k="nome" placeholder="Nome do agente">
+      <div class="op-id">
+        <div class="op-banner"><select data-k="classe"><option value="">Escolha a classe</option><option>Combatente</option><option>Especialista</option><option>Ocultista</option></select></div>
+        <div class="op-sub"><input data-k="origem" placeholder="Origem"> <input data-k="trilha" placeholder="Trilha"></div>
+        <div class="op-nex">NEX: <input type="number" data-k="nex" min="0" max="99" step="5">%</div>
+      </div>
+    </header>
+
+    <aside class="op-left">
+      <h3 class="op-h">Atributos</h3>
+      <div class="hexes">
+        <div class="ahex" style="left:37px;top:0"><button data-roll="for">FOR</button><input type="number" data-k="for"></div>
+        <div class="ahex" style="left:111px;top:0"><button data-roll="agi">AGI</button><input type="number" data-k="agi"></div>
+        <div class="ahex" style="left:0;top:63px"><button data-roll="vig">VIG</button><input type="number" data-k="vig"></div>
+        <div class="ahex" style="left:74px;top:63px"><button data-roll="int">INT</button><input type="number" data-k="int"></div>
+        <div class="ahex" style="left:37px;top:126px"><button data-roll="pre">PRE</button><input type="number" data-k="pre"></div>
+      </div>
+      <h3 class="op-h">Perícias</h3>
+      <div class="op-hint">clique no nome para mudar o treinamento · 🎲 rola</div>
+      <div id="skills"></div>
+      <button class="mini" id="addSkill">+ perícia</button>
+    </aside>
+
+    <main class="op-center">
+      <div class="sigil">
+        <svg viewBox="0 0 400 400" class="ring">
+          <defs><path id="circ" d="M200,200 m-172,0 a172,172 0 1,1 344,0 a172,172 0 1,1 -344,0"/></defs>
+          <circle cx="200" cy="200" r="196" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
+          
+          <g id="ringInner"><circle cx="200" cy="200" r="150" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/></g><text fill="#fff" font-size="26" opacity=".9"><textPath id="runePath" href="#circ" textLength="1070" lengthAdjust="spacing"></textPath></text>
+        </svg>
+        <div class="figure" id="figure"><img id="fPortrait" alt=""></div>
+        <div id="objs"></div>
+      </div>
+      <div class="fig-tools">
+        <label class="mini">Trocar imagem do personagem<input type="file" id="imgFile" accept="image/*" hidden></label>
+        <label class="mini">📁 Importar imagens (decoração)<input type="file" id="objFile" accept="image/*" multiple hidden></label>
+        <button class="mini" id="imgReset">Restaurar</button>
+        <select class="mini" data-k="moldura"><option value="hex">Moldura hexagonal</option><option value="livre">Imagem livre (corpo inteiro)</option></select>
+      </div>
+      <details class="deco-ed">
+        <summary>Decoração: runas e objetos</summary>
+        <label>Runas do círculo (qualquer texto ou símbolo)<input data-k="runas"></label>
+        <div class="chk"><label><input type="checkbox" data-k="anel"> Mostrar círculo</label><label><input type="checkbox" data-k="gira"> Girar</label></div>
+        <div id="objList"></div>
+        <div class="fig-tools">
+          <button class="mini" id="addObjTxt">+ objeto de texto</button>
+          
+          <button class="mini" id="objReset">Restaurar decoração</button>
+        </div>
+        <div class="op-hint">Arraste os objetos para mudar de lugar. Você também pode soltar arquivos de imagem direto sobre a arte.</div>
+      </details>
+      <div class="badges">
+        <div class="badge"><span>Defesa</span><input type="number" data-k="defesa"><button class="auto" data-auto="defesa" title="Voltar ao automático">↺</button></div>
+        <div class="badge"><span>DT de Rituais</span><input type="number" data-k="dt"></div>
+        <div class="badge"><span>PE por Turno</span><input type="number" data-k="peTurno"><button class="auto" data-auto="peTurno" title="Voltar ao automático">↺</button></div>
+      </div>
+      <div class="rolllog">
+        <div id="rollOut" class="rollout">🎲 Clique num dado para rolar</div>
+        <div id="rollHist" class="rollhist"></div>
+      </div>
+    </main>
+
+    <aside class="op-right">
+      <div class="res" data-res="pv"><div class="rh"><b class="rbadge">PV</b><button data-d="-1">−</button><input type="number" data-k="pv"><i>/</i><input type="number" data-k="pvMax"><button data-d="1">+</button></div><div class="blocks"></div></div>
+      <div class="res" data-res="pe"><div class="rh"><b class="rbadge">PE</b><button data-d="-1">−</button><input type="number" data-k="pe"><i>/</i><input type="number" data-k="peMax"><button data-d="1">+</button></div><div class="blocks"></div></div>
+      <div class="res" data-res="san"><div class="rh"><b class="rbadge">SAN</b><button data-d="-1">−</button><input type="number" data-k="san"><i>/</i><input type="number" data-k="sanMax"><button data-d="1">+</button></div><div class="blocks"></div></div>
+      <div class="op-auto">
+        <label class="chk"><input type="checkbox" data-k="auto"> Calcular PV, PE e SAN pela classe e pelo NEX</label>
+        <div class="extras"><label>Bônus PV<input type="number" data-k="pvExtra"></label><label>Bônus PE<input type="number" data-k="peExtra"></label><label>Bônus SAN<input type="number" data-k="sanExtra"></label></div>
+        <div class="op-hint" id="autoHint"></div>
+      </div>
+      <div class="op-prot"><label>Proteção<input data-k="protecao"></label><label>Resistências<input data-k="resist"></label></div>
+      <h3 class="op-h">Armas <button class="mini" id="addArma">+ arma</button></h3>
+      <div id="armas"></div>
+    </aside>
+
+    <section class="op-bottom">
+      <div class="panel">
+        <h3 class="op-h">Inventário</h3>
+        <div class="carga"><label>Carga máxima<input type="number" data-k="cargaMax"></label><div>Em uso: <b id="cargaUso">0</b></div></div>
+        <div id="itens" class="list"></div>
+        <button class="add-big" data-add="itens">+ Adicionar item ao inventário</button>
+      </div>
+      <div class="panel">
+        <h3 class="op-h">Habilidades e Rituais</h3>
+        <div id="habs" class="list"></div>
+        <button class="add-big" data-add="habs">+ Adicionar habilidade</button>
+      </div>
+      <div class="panel">
+        <h3 class="op-h">Detalhes pessoais</h3>
+        <label>Aparência<input data-k="aparencia"></label>
+        <label>Personalidade<input data-k="personalidade"></label>
+        <label>Objetivo<input data-k="objetivo"></label>
+        <label>Histórico<input data-k="historico"></label>
+        <label>Jogador<input data-k="jogador"></label>
+      </div>
+      <div class="panel">
+        <h3 class="op-h">Anotações</h3>
+        <textarea data-k="notas" placeholder="Pistas, contatos, segredos, medos..."></textarea>
+      </div>
+    </section>
+
+    <footer class="op-foot">
+      <label class="mini">Cor desta ficha <input type="color" data-k="cor"></label>
+      <button class="mini" id="corGeral">Usar cor geral</button>
+      <button class="mini" id="exportBtn">Exportar ficha</button>
+      <button class="mini" id="importBtn">Importar ficha</button>
+      <button class="mini" id="resetBtn">Limpar ficha</button>
+      <span id="saved" class="muted"></span>
+    </footer>
+  </div>
+</section>
+
+<!-- JANELA GENÉRICA -->
+<div id="dlg" class="gate dlg" hidden>
+  <div class="gate-box dlg-box">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgMsg"></p>
+    <textarea id="dlgText" hidden></textarea>
+    <label class="btn" id="dlgFileWrap" hidden>Escolher arquivo<input type="file" id="dlgFile" accept=".json,.txt" hidden></label>
+    <div class="gate-btns"><button class="btn" id="dlgOk">OK</button><button class="btn" id="dlgCancel" hidden>Cancelar</button><button class="btn" id="dlgCopy" hidden>Copiar</button></div>
+  </div>
+</div>
+
+<!-- SENHA DA FICHA -->
+<div id="gate" class="gate" hidden>
+  <form id="gateForm" class="gate-box" autocomplete="off">
+    <h2>Ficha de <span id="gateName"></span></h2>
+    <p>Digite a senha para abrir esta ficha.</p>
+    <input id="gatePass" type="password" placeholder="Senha" autocomplete="off">
+    <div id="gateErr" class="gate-err"></div>
+    <div class="gate-btns"><button type="submit" class="btn">Entrar</button><button type="button" class="btn" id="gateCancel">Cancelar</button></div>
+  </form>
+</div>
+
+<!-- DADOS -->
+<button id="diceBtn" class="edit-fab dice-fab" title="Rolar dados">🎲 Dados</button>
+<aside id="dicePanel" class="editor dicepanel" hidden>
+  <div class="ed-head"><b>Dados</b><button id="diceClose" class="ed-x">✕</button></div>
+  <div class="ed-body">
+    <div class="dgrid" id="dieBtns"></div>
+    <input id="dExpr" class="dexpr" placeholder="ex.: 1d20 + 5   ou   3d10 ÷ 2" autocomplete="off" spellcheck="false">
+    <div class="dpad" id="dPad"></div>
+    <button id="dRoll" class="droll">ROLAR</button>
+    <div id="dResult" class="dresult">Monte uma conta e clique em Rolar.</div>
+    <div class="dhead"><span>Histórico</span><button class="ed-btn" id="dClear">Limpar</button></div>
+    <div id="dHist" class="dhist"></div>
+    <p class="ed-note">Aceita + − × ÷ (também * / x :), parênteses e vários dados: 2d6 + 1d4 + 3, (1d20 + 5) × 2, 3d10 ÷ 2.</p>
+  </div>
+</aside>
+
+<!-- PERSONALIZAR -->
+<button id="editBtn" class="edit-fab" title="Personalizar o site">✎ Editar</button>
+<aside id="editor" class="editor" hidden>
+  <div class="ed-head"><b>Personalizar</b><button id="edClose" class="ed-x">✕</button></div>
+  <div class="ed-body">
+    <section>
+      <h4>Tema</h4>
+      <label>Cor do tema (geral)<input type="color" id="edCor"></label>
+      <label>Escurecer fundo das fichas <input type="range" id="edDim" min="0" max="90"></label>
+    </section>
+    <section>
+      <h4>Imagens de fundo</h4>
+      <div id="edBgs"></div>
+    </section>
+    <section>
+      <h4>Tela inicial</h4>
+      <label>Texto do botão 1<input id="edT1"></label>
+      <label>Texto do botão 2<input id="edT2"></label>
+      <label>Texto do botão 3 (e título da aba)<input id="edT3"></label>
+      <div class="ed-row"><span>Símbolo central</span>
+        <label class="ed-btn">Trocar<input type="file" id="edStar" accept="image/*" hidden></label>
+        <button class="ed-btn" id="edStarX">Padrão</button></div>
+    </section>
+    <section>
+      <h4>Agentes</h4>
+      <div id="edAgents"></div>
+      <button class="ed-btn" id="edAddAgent">+ Novo agente</button>
+    </section>
+    <section>
+      <h4>Dados</h4>
+      <div class="ed-row">
+        <button class="ed-btn" id="edExport">Exportar tudo</button>
+        <button class="ed-btn" id="edImportBtn">Importar tudo</button>
+      </div>
+      <button class="ed-btn danger" id="edReset">Restaurar visual padrão</button>
+      <p class="ed-note">Tudo fica salvo neste navegador. Use "Exportar tudo" para guardar ou compartilhar a personalização.</p>
+    </section>
+  </div>
+</aside>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
